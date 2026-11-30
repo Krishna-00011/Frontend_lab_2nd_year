@@ -1,0 +1,267 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Async Data Fetching</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            background: linear-gradient(135deg, #fff9f0, #eaf5ff, #ffffff);
+            color: #25234a;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 550px;
+            padding: 40px;
+            text-align: center;
+            background: #ffffff;
+            border: 1px solid #e8e3ff;
+            border-radius: 22px;
+            box-shadow: 0 15px 50px rgba(92, 72, 170, 0.12);
+        }
+
+        h1 {
+            margin-bottom: 15px;
+            color: #6246c7;
+            font-size: 32px;
+        }
+
+        p {
+            color: #77758f;
+            margin-bottom: 25px;
+            line-height: 1.7;
+        }
+
+        button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #7654df, #4389ed);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 5px 18px rgba(100, 75, 210, 0.2);
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(100, 75, 210, 0.3);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #result {
+            margin-top: 25px;
+            padding: 22px;
+            border-radius: 14px;
+            background: #f7f5ff;
+            border: 1px solid #e9e2ff;
+            display: none;
+            text-align: left;
+            animation: appear 0.5s ease;
+        }
+
+        #result h2 {
+            color: #6246c7;
+            margin-bottom: 18px;
+            text-align: center;
+            font-size: 21px;
+        }
+
+        .data {
+            margin: 14px 0;
+            padding: 12px;
+            font-size: 15px;
+            color: #494665;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #eeeaff;
+        }
+
+        .data b {
+            color: #6246c7;
+        }
+
+        #status {
+            margin-top: 22px;
+            color: #8b6cce;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .loader {
+            margin: 22px auto;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e8e1ff;
+            border-top: 4px solid #7654df;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media(max-width: 500px) {
+            .container {
+                padding: 25px 20px;
+            }
+
+            h1 {
+                font-size: 27px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>⚡ Async Data Fetching</h1>
+
+        <p>
+            Experience asynchronous JavaScript programming!
+            Click the button to simulate fetching data from a server.
+        </p>
+
+        <button id="fetchBtn" onclick="fetchData()">
+            ↗ Fetch Server Data
+        </button>
+
+        <div class="loader" id="loader"></div>
+
+        <div id="status">
+            Waiting for request...
+        </div>
+
+        <div id="result">
+
+            <h2>✓ Server Data Received!</h2>
+
+            <div class="data">👤 <b>Name:</b> <span id="name"></span></div>
+
+            <div class="data">📧 <b>Email:</b> <span id="email"></span></div>
+
+            <div class="data">🎓 <b>Course:</b> <span id="course"></span></div>
+
+            <div class="data">📊 <b>Status:</b> <span id="userStatus"></span></div>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        // Simulating server data fetching using Promise
+        function getServerData() {
+
+            return new Promise((resolve, reject) => {
+
+                setTimeout(() => {
+
+                    let serverData = {
+                        name: "Krishna",
+                        email: "krishna7668407702@gmail.com",
+                        course: "Computer Science",
+                        status: "Active"
+                    };
+
+                    resolve(serverData);
+
+                }, 3000);
+
+            });
+
+        }
+
+
+        // Handling asynchronous data
+        function fetchData() {
+
+            let status = document.getElementById("status");
+            let loader = document.getElementById("loader");
+            let result = document.getElementById("result");
+            let button = document.getElementById("fetchBtn");
+
+            status.innerText = "⏳ Fetching data from server...";
+            loader.style.display = "block";
+            result.style.display = "none";
+
+            button.disabled = true;
+            button.innerText = "Fetching...";
+
+            getServerData()
+
+                .then((data) => {
+
+                    document.getElementById("name").innerText = data.name;
+                    document.getElementById("email").innerText = data.email;
+                    document.getElementById("course").innerText = data.course;
+                    document.getElementById("userStatus").innerText = data.status;
+
+                    status.innerText = "✓ Data fetched successfully!";
+
+                    result.style.display = "block";
+
+                })
+
+                .catch((error) => {
+
+                    status.innerText = "Error: " + error;
+
+                })
+
+                .finally(() => {
+
+                    loader.style.display = "none";
+
+                    button.disabled = false;
+                    button.innerText = "↻ Fetch Again";
+
+                });
+
+        }
+
+    </script>
+
+</body>
+</html>
